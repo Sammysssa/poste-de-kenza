@@ -1,5 +1,11 @@
-# La tournée du facteur : toutes les 5 minutes, envoie les notifications de La Poste de Kenza.
+# La tournée du facteur : envoie les notifications de La Poste de Kenza.
 # Gratuit sur un dépôt public. Besoin d'un seul secret : FIREBASE_SERVICE_ACCOUNT (voir README).
+#
+# Réveil : cron-job.org lance ce workflow toutes les 5 minutes (workflow_dispatch).
+# Le « schedule » ci-dessous n'est qu'un filet de sécurité : GitHub ne le déclenche
+# en pratique que toutes les 2 à 10 heures sur ce dépôt.
+# Une lettre programmée dans les 6 minutes qui suivent est attendue puis distribuée
+# à la minute près (ATTENTE_MAX_MINUTES).
 name: Tournée du facteur
 
 on:
@@ -17,7 +23,7 @@ concurrency:
 jobs:
   tournee:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v6
 
@@ -37,6 +43,7 @@ jobs:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           AUTEUR: Sammy
           DESTINATAIRE: Kenza
+          ATTENTE_MAX_MINUTES: 6
         run: node index.js
 
       # GitHub met en pause les tâches planifiées d'un dépôt sans activité depuis 60 jours.

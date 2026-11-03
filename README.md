@@ -18,7 +18,7 @@ Quiconque obtiendrait un lien pourrait ouvrir la boîte correspondante : on ne l
 | `manifest.webmanifest`, `icons/` | Nom et icône (le trésor) sur l'écran d'accueil. |
 | `firebase-messaging-sw.js` | Reçoit les notifications sur le téléphone. Rien à modifier. |
 | `firestore.rules` | Copie des règles de sécurité publiées dans Firestore. |
-| `facteur/` et `.github/workflows/facteur.yml` | La tournée du facteur : toutes les 5 minutes, envoie les notifications. |
+| `facteur/` et `.github/workflows/facteur.yml` | La tournée du facteur : envoie les notifications, réveillée toutes les 5 minutes par cron-job.org. |
 
 ## Mise en ligne
 
@@ -26,6 +26,10 @@ Quiconque obtiendrait un lien pourrait ouvrir la boîte correspondante : on ne l
 2. **Clé du facteur** (pour les notifications) : Firebase → **Paramètres du projet → Comptes de service → Générer une nouvelle clé privée**. Un fichier JSON se télécharge.
    Sur GitHub → **Settings → Secrets and variables → Actions → New repository secret** : nom `FIREBASE_SERVICE_ACCOUNT`, valeur = tout le contenu du fichier. Supprime ensuite le fichier de ton ordinateur.
 3. **Tester** : onglet **Actions → Tournée du facteur → Run workflow**. Au bout d'une minute, la tournée doit être cochée en vert.
+4. **Réveil toutes les 5 minutes** : GitHub ne lance les tâches planifiées de ce dépôt que toutes les 2 à 10 heures, quoi qu'on écrive dans le workflow. Le facteur est donc réveillé par [cron-job.org](https://cron-job.org) (gratuit, sans carte) :
+   - Sur GitHub, crée un jeton *fine-grained* (Settings → Developer settings → Fine-grained tokens) limité au dépôt `poste-de-kenza`, avec la seule permission **Actions : Read and write**.
+   - Sur cron-job.org, crée une tâche : URL `https://api.github.com/repos/Sammysssa/poste-de-kenza/actions/workflows/facteur.yml/dispatches`, toutes les 5 minutes, méthode **POST**, en-têtes `Authorization: Bearer <le jeton>`, `Accept: application/vnd.github+json`, `X-GitHub-Api-Version: 2022-11-28`, corps `{"ref":"main"}`.
+   - Un appel réussi répond **204**, et une tournée « workflow_dispatch » apparaît dans l'onglet Actions.
 
 ## Notifications
 
@@ -39,7 +43,9 @@ Le texte des lettres n'apparaît jamais dans une notification. Pour les activer,
 - **Android** : directement dans Chrome.
 - **iPhone** (iOS 16.4 ou plus récent) : depuis l'app ajoutée à l'écran d'accueil (Partager → Sur l'écran d'accueil, depuis la page ouverte avec son lien), puis ouverte depuis l'icône du trésor.
 
-La tournée passe toutes les 5 minutes, mais GitHub ne garantit pas l'horaire à la minute près : compte en général 5 à 15 minutes entre une lettre postée et la notification.
+Une lettre postée tout de suite est notifiée à la tournée suivante, en général dans les 5 minutes. Une lettre programmée est notifiée à la minute près : la tournée qui passe juste avant l'attend, puis la distribue (jusqu'à 6 minutes d'attente, réglable avec `ATTENTE_MAX_MINUTES`). Dans la boîte de Kenza, la lettre apparaît de toute façon à l'heure exacte, notification ou non.
+
+Les lettres programmées se règlent avec un jour et une **heure de Paris**, même si le téléphone de Sammy est réglé sur un autre fuseau (en voyage). Le formulaire affiche alors aussi l'heure locale correspondante.
 
 ## Au quotidien
 

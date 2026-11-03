@@ -315,6 +315,10 @@ textarea.feuille {
   resize: vertical;
 }
 .petit { font-size: 0.82rem; color: var(--encre-douce); margin: 0.35rem 0 0; }
+.programmation { margin-top: 0.8rem; }
+.date-heure { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 0.6rem; }
+.date-heure label { display: block; font-size: 0.85rem; font-weight: 600; }
+.date-heure input { display: block; margin-top: 0.3rem; }
 
 .liste-cartes { display: grid; gap: 0.9rem; }
 .carte-envoyee {
@@ -691,7 +695,35 @@ let lastFocus = null;
 
 /* ---------- Petits outils ---------- */
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const fmt = (d, o) => (d ? new Intl.DateTimeFormat("fr-FR", o).format(d).replace(/^1 /, "1er ") : "");
+/* Toutes les dates de l'app sont affichées et saisies en heure de Paris,
+   même si le téléphone est réglé sur un autre fuseau (en voyage, par exemple). */
+const FUSEAU = "Europe/Paris";
+const FUSEAU_LOCAL = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch { return ""; } })();
+const fmt = (d, o) => (d ? new Intl.DateTimeFormat("fr-FR", { timeZone: FUSEAU, ...o }).format(d).replace(/(^|\s)1 (?=\p{L})/u, (m, avant) => `${avant}1er `) : "");
+const fmtHeureLocale = (d) => new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit" }).format(d);
+const fmtJourSemaine = (d) => fmt(d, { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+/** Décalage (en ms) d'un fuseau par rapport à UTC à un instant donné. */
+function decalage(ms, tz) {
+  const p = {};
+  for (const x of new Intl.DateTimeFormat("en-US", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" }).formatToParts(new Date(ms))) p[x.type] = x.value;
+  return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute, +p.second) - Math.floor(ms / 1000) * 1000;
+}
+/** "2026-11-08" + "01:30" lus comme une heure de Paris → instant exact. */
+function heureDeParis(jour, heure) {
+  const j = /^(\d{4})-(\d{2})-(\d{2})$/.exec(jour || "");
+  const h = /^(\d{1,2}):(\d{2})/.exec(heure || "");
+  if (!j || !h) return null;
+  const naif = Date.UTC(+j[1], +j[2] - 1, +j[3], +h[1], +h[2]);
+  let t = naif - decalage(naif, FUSEAU);
+  t = naif - decalage(t, FUSEAU); // second passage : changements d'heure
+  return new Date(t);
+}
+/** Date du jour à Paris, au format AAAA-MM-JJ. */
+function aujourdhuiParis() {
+  const p = {};
+  for (const x of new Intl.DateTimeFormat("en-CA", { timeZone: FUSEAU, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date())) p[x.type] = x.value;
+  return `${p.year}-${p.month}-${p.day}`;
+}
 const fmtDate = (d) => fmt(d, { day: "numeric", month: "long", year: "numeric" });
 const fmtJour = (d) => fmt(d, { day: "numeric", month: "long" });
 const fmtJourHeure = (d) => fmt(d, { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
@@ -1178,8 +1210,14 @@ function htmlOnglets() {
 
 /* Brouillons (gardés sur l'appareil) */
 const BROUILLON_KEY = "poste-brouillon-v1";
-const nouveauBrouillon = () => ({ type: "lettre", condition: "", title: "", body: "", signature: CONFIG.signature, quand: "maintenant", date: "", questionId: null });
-let brouillon = (() => { try { return { ...nouveauBrouillon(), ...JSON.parse(lsGet(BROUILLON_KEY) || "{}") }; } catch { return nouveauBrouillon(); } })();
+const nouveauBrouillon = () => ({ type: "lettre", condition: "", title: "", body: "", signature: CONFIG.signature, quand: "maintenant", jour: "", heure: "", questionId: null });
+let brouillon = (() => {
+  let b;
+  try { b = { ...nouveauBrouillon(), ...JSON.parse(lsGet(BROUILLON_KEY) || "{}") }; } catch { b = nouveauBrouillon(); }
+  if (b.date && !b.jour) { [b.jour, b.heure] = String(b.date).split("T"); b.heure = (b.heure || "").slice(0, 5); }
+  delete b.date;
+  return b;
+})();
 const sauverBrouillon = () => lsSet(BROUILLON_KEY, JSON.stringify(brouillon));
 let carteBrouillon = { prompt: "Ta prochaine lettre, tu la veux sur…", opts: ["", "", "", ""] };
 
@@ -1216,9 +1254,15 @@ function htmlEcrire() {
     <div class="champ"><span class="lab" id="lab-quand">Quand doit-elle arriver ?</span>
       <div class="choix" role="radiogroup" aria-labelledby="lab-quand">
         <label><input type="radio" name="quand" value="maintenant"> Tout de suite</label>
-        <label><input type="radio" name="quand" value="date"> Un jour précis</label>
+        <label><input type="radio" name="quand" value="date"> Un jour et une heure précis</label>
       </div>
-      <div id="champ-date" hidden style="margin-top:0.7rem"><input type="datetime-local" name="date" id="i-date" aria-label="Date et heure d’arrivée"></div>
+      <div id="champ-date" class="programmation" hidden>
+        <div class="date-heure">
+          <label for="i-jour">Jour<input type="date" name="jour" id="i-jour"></label>
+          <label for="i-heure">Heure de Paris<input type="time" name="heure" id="i-heure" step="60"></label>
+        </div>
+        <p class="petit" id="apercu-date" aria-live="polite"></p>
+      </div>
     </div>
     <p id="err-lettre" class="erreur" role="alert" hidden></p>
     <button class="btn btn--rouge" type="submit">Poster la lettre</button>
@@ -1259,7 +1303,7 @@ function htmlListeCartes() {
 }
 function etatLettre(l) {
   const now = new Date();
-  if (!isDelivered(l, now)) return { cls: "etat--route", etat: "En chemin", detail: `Arrive le ${fmtJourHeure(when(l))}` };
+  if (!isDelivered(l, now)) return { cls: "etat--route", etat: "En chemin", detail: `Arrive le ${fmtJourHeure(when(l))}, heure de Paris` };
   if (!l.openedAt && l.type === "quand") return { cls: "", etat: "En réserve", detail: `Dans sa boîte depuis le ${fmtJour(when(l))}` };
   if (!l.openedAt) return { cls: "", etat: "Pas encore lue", detail: `Arrivée le ${fmtJour(when(l))}` };
   return { cls: "etat--ouverte", etat: l.hearted ? "Lue ♥" : "Lue", detail: `Lue le ${fmtJour(l.openedAt)}${l.hearted ? ", avec un cœur" : ""}` };
@@ -1283,7 +1327,9 @@ function remplirFormulaires() {
     f.elements.title.value = brouillon.title;
     f.elements.body.value = brouillon.body;
     f.elements.signature.value = brouillon.signature;
-    f.elements.date.value = brouillon.date;
+    f.elements.jour.value = brouillon.jour;
+    f.elements.jour.min = aujourdhuiParis();
+    f.elements.heure.value = brouillon.heure;
     f.querySelector(`input[name="type"][value="${brouillon.type}"]`).checked = true;
     f.querySelector(`input[name="quand"][value="${brouillon.quand}"]`).checked = true;
     majChampsLettre();
@@ -1299,6 +1345,20 @@ function majChampsLettre() {
   const date = document.getElementById("champ-date");
   if (cond) cond.hidden = brouillon.type !== "quand";
   if (date) date.hidden = brouillon.quand !== "date";
+  majApercuDate();
+}
+/** Récapitule l'arrivée en heure de Paris, et en heure locale si le téléphone est ailleurs. */
+function majApercuDate() {
+  const el = document.getElementById("apercu-date");
+  if (!el) return;
+  const d = brouillon.quand === "date" ? heureDeParis(brouillon.jour, brouillon.heure) : null;
+  if (!d) { el.textContent = "L’heure est celle de Paris, même si ton téléphone est réglé sur un autre fuseau."; return; }
+  if (d <= new Date()) { el.textContent = "Ce moment est déjà passé : choisis un moment à venir."; return; }
+  let txt = `Elle la recevra le ${fmtJourSemaine(d)}, heure de Paris.`;
+  if (FUSEAU_LOCAL && FUSEAU_LOCAL !== FUSEAU && decalage(d.getTime(), FUSEAU_LOCAL) !== decalage(d.getTime(), FUSEAU)) {
+    txt += ` Pour toi, sur ce téléphone, il sera ${fmtHeureLocale(d)}.`;
+  }
+  el.textContent = txt;
 }
 
 /* =====================================================================
@@ -1515,9 +1575,10 @@ async function posterLettre(form) {
   if (b.type === "quand" && !b.condition.trim()) return montrer("Dis-lui quand ouvrir cette lettre.");
   let deliverAt = new Date(Date.now() - 60 * 1000);
   if (b.quand === "date") {
-    if (!b.date) return montrer("Choisis le jour et l’heure d’arrivée.");
-    deliverAt = new Date(b.date);
-    if (Number.isNaN(deliverAt.getTime()) || deliverAt <= new Date()) return montrer("Choisis une date à venir.");
+    if (!b.jour || !b.heure) return montrer("Choisis le jour et l’heure d’arrivée (heure de Paris).");
+    deliverAt = heureDeParis(b.jour, b.heure);
+    if (!deliverAt || Number.isNaN(deliverAt.getTime())) return montrer("Ce jour ou cette heure n’est pas lisible. Choisis-les à nouveau.");
+    if (deliverAt <= new Date()) return montrer("Ce moment est déjà passé : choisis un moment à venir.");
   }
   const bouton = form.querySelector("button[type='submit']");
   bouton.disabled = true;
@@ -1543,7 +1604,7 @@ async function posterLettre(form) {
     state.tab = "envoye";
     render();
     window.scrollTo(0, 0);
-    toast(b.quand === "date" ? `Lettre programmée pour le ${fmtJour(deliverAt)}` : "Lettre postée");
+    toast(b.quand === "date" ? `Lettre programmée le ${fmtJourHeure(deliverAt)}, heure de Paris` : "Lettre postée");
   } catch (e) {
     console.error(e);
     bouton.disabled = false;
@@ -1598,6 +1659,7 @@ document.addEventListener("input", (e) => {
     if (t.name in brouillon) brouillon[t.name] = t.value;
     sauverBrouillon();
     if (t.name === "type" || t.name === "quand") majChampsLettre();
+    if (t.name === "jour" || t.name === "heure") majApercuDate();
   } else if (t.closest("#f-carte")) {
     if (t.name === "prompt") carteBrouillon.prompt = t.value;
     const m = /^opt(\d)$/.exec(t.name);
@@ -1608,6 +1670,9 @@ document.addEventListener("change", (e) => {
   const t = e.target;
   if (t.closest("#f-lettre") && (t.name === "type" || t.name === "quand")) {
     brouillon[t.name] = t.value; sauverBrouillon(); majChampsLettre();
+  }
+  if (t.closest("#f-lettre") && (t.name === "jour" || t.name === "heure")) {
+    brouillon[t.name] = t.value; sauverBrouillon(); majApercuDate();
   }
 });
 document.addEventListener("submit", (e) => {

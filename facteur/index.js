@@ -1,6 +1,9 @@
 /* La tournée du facteur : envoie les notifications de La Poste de Kenza.
- * Lancée toutes les 5 minutes par GitHub Actions (.github/workflows/facteur.yml),
- * gratuitement, sans carte bancaire côté Firebase.
+ * Lancée par GitHub Actions (.github/workflows/facteur.yml), réveillée toutes les
+ * 5 minutes par cron-job.org, gratuitement, sans carte bancaire côté Firebase.
+ *
+ * Lettres programmées : si l'une doit arriver avant la prochaine tournée,
+ * le facteur l'attend et la distribue à la minute près.
  *
  *   Kenza est prévenue : une lettre arrive (tout de suite ou à sa date), une carte-réponse arrive.
  *   Sammy est prévenu  : Kenza répond à une carte, ouvre une lettre, envoie un cœur.
@@ -106,7 +109,37 @@ async function tournee(db, messaging) {
   return bilan;
 }
 
-module.exports = { tournee, designation };
+/** Instant (ms) de la prochaine lettre programmée avant `horizon`, ou null. */
+async function prochaineLettre(db, horizon) {
+  const snap = await db.collection("letters").where("notified", "==", false).get();
+  let prochaine = null;
+  for (const d of snap.docs) {
+    const arrivee = d.get("deliverAt");
+    if (!arrivee) continue;
+    const ms = arrivee.toMillis();
+    if (ms > Date.now() && ms <= horizon && (prochaine === null || ms < prochaine)) prochaine = ms;
+  }
+  return prochaine;
+}
+
+const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** Une tournée, puis attend les lettres programmées dans les `attenteMaxMs` à venir. */
+async function service(db, messaging, attenteMaxMs) {
+  const fin = Date.now() + attenteMaxMs;
+  const total = { envoyees: 0, echecs: 0, jetonsRetires: 0 };
+  for (;;) {
+    const b = await tournee(db, messaging);
+    for (const k of Object.keys(total)) total[k] += b[k];
+    const prochaine = await prochaineLettre(db, fin);
+    if (prochaine === null) return total;
+    const attente = Math.max(0, prochaine - Date.now()) + 1500;
+    console.log(`Le facteur attend ${Math.round(attente / 1000)} s avant de repasser.`);
+    await pause(attente);
+  }
+}
+
+module.exports = { tournee, designation, prochaineLettre, service };
 
 if (require.main === module) {
   const cle = process.env.FIREBASE_SERVICE_ACCOUNT;
@@ -120,7 +153,8 @@ if (require.main === module) {
     process.exit(1);
   }
   initializeApp({ credential: cert(identifiants) });
-  tournee(getFirestore(), getMessaging())
+  const attenteMax = Math.max(0, Number(process.env.ATTENTE_MAX_MINUTES || 6)) * 60 * 1000;
+  service(getFirestore(), getMessaging(), attenteMax)
     .then((b) => console.log(`Tournée terminée : ${b.envoyees} notification(s) envoyée(s), ${b.echecs} échec(s), ${b.jetonsRetires} appareil(s) oublié(s).`))
     .catch((e) => { console.error("La tournée a échoué :", e.code || e.message); process.exit(1); });
 }
