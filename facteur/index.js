@@ -6,7 +6,7 @@
  * le facteur l'attend et la distribue à la minute près.
  *
  *   Kenza est prévenue : une lettre arrive (tout de suite ou à sa date), une carte-réponse arrive.
- *   Sammy est prévenu  : Kenza répond à une carte, ouvre une lettre, envoie un cœur.
+ *   Sammy est prévenu  : Kenza répond à une carte, ouvre une lettre, envoie un cœur, répond par un petit mot.
  *
  * Le texte des lettres n'est jamais envoyé (les notifications s'affichent sur l'écran verrouillé),
  * et le journal ne contient que des compteurs (il est public sur un dépôt public).
@@ -104,6 +104,14 @@ async function tournee(db, messaging) {
   for (const d of coeurs.docs) {
     await d.ref.update({ heartNotified: true });
     await prevenir("sammy", `${DESTINATAIRE} t’a envoyé un cœur ♥`, designation(d.data()));
+  }
+
+  // 6. Petits mots de Kenza sous une lettre (leur texte reste dans l'app)
+  for (const d of (await db.collection("letters").where("replyNotified", "==", false).get()).docs) {
+    const l = d.data();
+    if (!l.reply) continue;
+    await d.ref.update({ replyNotified: true });
+    await prevenir("sammy", `${DESTINATAIRE} t’a écrit un petit mot 💌`, designation(l));
   }
 
   return bilan;

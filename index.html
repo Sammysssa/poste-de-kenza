@@ -506,6 +506,16 @@ textarea.feuille {
 .lettre .signature { font-family: var(--main); font-size: 1.6rem; text-align: right; margin: 0.6rem 0 0; transform: rotate(-3deg); }
 .lettre .actions { margin-top: 1.6rem; display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center; align-items: center; }
 .coeur-envoye { color: var(--rouge); font-weight: 600; display: inline-flex; align-items: center; gap: 0.4rem; }
+.mot { margin: 1.6rem 0 0; padding: 1rem 1.1rem; border-radius: 8px; background: #F9E6EA; border-left: 5px solid var(--rose); color: var(--encre); }
+.mot-titre { font-weight: 600; font-size: 0.88rem; margin: 0 0 0.3rem; }
+.mot-texte { font-family: var(--main); font-size: 1.2rem; line-height: 1.5; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.mot-date { font-size: 0.8rem; color: #4B5687; margin: 0.4rem 0 0; text-align: right; }
+.mot label { display: block; font-weight: 600; font-size: 0.92rem; margin: 0 0 0.5rem; }
+.mot textarea { display: block; width: 100%; min-height: 7rem; resize: vertical; padding: 0.7rem 0.8rem; border: 1.5px solid rgba(34, 48, 106, 0.3); border-radius: 6px; background: #FCFCF8; color: #1E2547; font-family: var(--main); font-size: 1.15rem; line-height: 1.5; }
+.mot textarea:focus { outline: none; border-color: var(--encre); }
+.mot .petit { color: #4B5687; }
+.mot .btn-row { margin-top: 0.8rem; }
+.envoyes .etat--mot { background: #F9DDE3; color: #7A1F35; }
 .statut-lettre { width: 100%; text-align: center; font-size: 0.88rem; color: var(--encre-douce); margin: 0; }
 
 /* Carte-réponse ouverte */
@@ -782,7 +792,7 @@ function enveloppe(l) {
    DONNÉES — deux versions avec la même interface :
    createDemoStore (sur l'appareil) et createLiveStore (Firebase).
    ===================================================================== */
-const DATE_FIELDS = ["createdAt", "deliverAt", "openedAt", "answeredAt"];
+const DATE_FIELDS = ["createdAt", "deliverAt", "openedAt", "answeredAt", "repliedAt"];
 
 function seedDemo() {
   const j = (n) => new Date(Date.now() + n * 86400000);
@@ -1219,6 +1229,15 @@ let brouillon = (() => {
   return b;
 })();
 const sauverBrouillon = () => lsSet(BROUILLON_KEY, JSON.stringify(brouillon));
+
+/* Petits mots de Kenza en cours d'écriture : { idLettre: texte }, gardés sur l'appareil. */
+const MOTS_KEY = "poste-mots-v1";
+const MOT_MAX = 1000;
+let mots = (() => { try { return JSON.parse(lsGet(MOTS_KEY)) || {}; } catch { return {}; } })();
+function garderMot(id, texte) {
+  if (texte) mots[id] = texte; else delete mots[id];
+  lsSet(MOTS_KEY, JSON.stringify(mots));
+}
 let carteBrouillon = { prompt: "Ta prochaine lettre, tu la veux sur…", opts: ["", "", "", ""] };
 
 function htmlTagQ() {
@@ -1306,6 +1325,7 @@ function etatLettre(l) {
   if (!isDelivered(l, now)) return { cls: "etat--route", etat: "En chemin", detail: `Arrive le ${fmtJourHeure(when(l))}, heure de Paris` };
   if (!l.openedAt && l.type === "quand") return { cls: "", etat: "En réserve", detail: `Dans sa boîte depuis le ${fmtJour(when(l))}` };
   if (!l.openedAt) return { cls: "", etat: "Pas encore lue", detail: `Arrivée le ${fmtJour(when(l))}` };
+  if (l.reply) return { cls: "etat--mot", etat: "Petit mot", detail: `Lue le ${fmtJour(l.openedAt)}, avec ${l.hearted ? "un cœur et " : ""}un petit mot` };
   return { cls: "etat--ouverte", etat: l.hearted ? "Lue ♥" : "Lue", detail: `Lue le ${fmtJour(l.openedAt)}${l.hearted ? ", avec un cœur" : ""}` };
 }
 function htmlEnvoye() {
@@ -1401,6 +1421,24 @@ function decacheter(id, btn) {
   if (peutAgirKenza()) store.updateLetter(id, { openedAt: new Date() }).catch((e) => { console.error(e); toast("La lettre n’a pas pu être marquée comme lue."); });
   setTimeout(() => { if ($overlay.contains(btn)) lireLettre(id); }, reduceMotion ? 60 : 1250);
 }
+/** Le petit mot sous une lettre : celui déjà envoyé, ou de quoi l'écrire (Kenza seulement). */
+function htmlMot(l, ecrire = Boolean(mots[l.id])) {
+  if (l.reply) {
+    return `<div class="mot">
+      <p class="mot-titre">${vue() === "kenza" ? `Ton petit mot à ${esc(AUT)}` : `Le petit mot de ${esc(DEST)}`}</p>
+      <p class="mot-texte">${esc(l.reply)}</p>
+      ${l.repliedAt ? `<p class="mot-date">le ${fmtDate(l.repliedAt)}</p>` : ""}
+    </div>`;
+  }
+  if (!peutAgirKenza() || !ecrire) return "";
+  return `<form class="mot" id="f-mot" data-id="${esc(l.id)}" novalidate>
+    <label for="i-mot">Ton petit mot à ${esc(AUT)}</label>
+    <textarea id="i-mot" name="mot" maxlength="${MOT_MAX}" placeholder="Mon ${esc(AUT)},">${esc(mots[l.id] || "")}</textarea>
+    <p class="petit">Une fois envoyé, il reste sous la lettre et ne se change plus.</p>
+    <p id="err-mot" class="erreur" role="alert" hidden></p>
+    <div class="btn-row"><button class="btn btn--rouge" type="submit">Envoyer mon petit mot</button></div>
+  </form>`;
+}
 function lireLettre(id) {
   const l = byId(id);
   if (!l) return fermerVoile();
@@ -1411,6 +1449,7 @@ function lireLettre(id) {
     actions += l.hearted
       ? `<span class="coeur-envoye">${svgCoeur()} Cœur envoyé à ${esc(AUT)}</span>`
       : `<button class="btn btn--rouge" data-action="coeur" data-id="${esc(id)}">${svgCoeur()} Envoyer un cœur à ${esc(AUT)}</button>`;
+    if (!l.reply && !mots[id]) actions += `<button class="btn btn--clair" data-action="ecrire-mot" data-id="${esc(id)}">Répondre par un petit mot</button>`;
   }
   if (coteSammy) {
     actions += `<p class="statut-lettre">${esc(etatLettre(l).detail)}.</p>
@@ -1425,6 +1464,7 @@ function lireLettre(id) {
       ${l.title ? `<h2>${esc(l.title)}</h2>` : ""}
       <div class="corps">${esc(l.body)}</div>
       <p class="signature">${esc(l.signature || CONFIG.signature)}</p>
+      <div id="zone-mot">${htmlMot(l)}</div>
       <div class="actions">${actions}</div>
     </article>`);
 }
@@ -1496,6 +1536,17 @@ async function action(nom, el) {
         toast(`Cœur envoyé à ${AUT}`);
       } catch (e) { console.error(e); el.disabled = false; toast("Le cœur n’est pas parti. Réessaie."); }
       return;
+
+    case "ecrire-mot": {
+      const l = byId(id);
+      const zone = document.getElementById("zone-mot");
+      if (!l || !zone) return;
+      zone.innerHTML = htmlMot(l, true);
+      el.remove();
+      const champ = document.getElementById("i-mot");
+      if (champ) { champ.focus({ preventScroll: true }); champ.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" }); }
+      return;
+    }
 
     case "ouvrir-carte": return ouvrirCarte(id);
     case "cocher": {
@@ -1612,6 +1663,34 @@ async function posterLettre(form) {
   }
 }
 
+async function envoyerMot(form) {
+  const id = form.dataset.id;
+  const err = form.querySelector("#err-mot");
+  const montrer = (m) => { err.textContent = m; err.hidden = false; err.scrollIntoView({ block: "center" }); };
+  err.hidden = true;
+  if (!peutAgirKenza()) return;
+  const reply = form.elements.mot.value.trim();
+  if (!reply) return montrer("Écris quelques mots avant d’envoyer.");
+  // Hors ligne, Firestore attendrait sans rien dire : mieux vaut prévenir tout de suite.
+  if (LIVE && navigator.onLine === false) return montrer("Pas de connexion. Ton petit mot est gardé ici, renvoie-le tout à l’heure.");
+  const bouton = form.querySelector("button[type='submit']");
+  const champ = form.elements.mot;
+  bouton.disabled = true;
+  champ.readOnly = true;
+  const repliedAt = new Date();
+  try {
+    await store.updateLetter(id, { reply, repliedAt, replyNotified: false });
+    garderMot(id, "");
+    if (form.isConnected) form.parentElement.innerHTML = htmlMot({ ...byId(id), id, reply, repliedAt });
+    toast(`Petit mot envoyé à ${AUT}`);
+  } catch (e) {
+    console.error(e);
+    bouton.disabled = false;
+    champ.readOnly = false;
+    montrer("Ton petit mot n’est pas parti. Il est gardé ici, réessaie dans un moment.");
+  }
+}
+
 async function envoyerCarte(form) {
   const err = form.querySelector("#err-carte");
   err.hidden = true;
@@ -1660,6 +1739,9 @@ document.addEventListener("input", (e) => {
     sauverBrouillon();
     if (t.name === "type" || t.name === "quand") majChampsLettre();
     if (t.name === "jour" || t.name === "heure") majApercuDate();
+  } else if (t.closest("#f-mot")) {
+    garderMot(t.closest("#f-mot").dataset.id, t.value);
+    document.getElementById("err-mot").hidden = true;
   } else if (t.closest("#f-carte")) {
     if (t.name === "prompt") carteBrouillon.prompt = t.value;
     const m = /^opt(\d)$/.exec(t.name);
@@ -1679,6 +1761,7 @@ document.addEventListener("submit", (e) => {
   e.preventDefault();
   if (e.target.id === "f-lettre") posterLettre(e.target);
   if (e.target.id === "f-carte") envoyerCarte(e.target);
+  if (e.target.id === "f-mot") envoyerMot(e.target);
 });
 setInterval(() => { if (signatureLivrees() !== derniereSignature) refresh(); }, 30000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && signatureLivrees() !== derniereSignature) refresh(); });

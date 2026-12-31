@@ -26,6 +26,18 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/cles/$(cle)).data.role == r;
     }
 
+    // Un petit mot de Kenza sous une lettre ouverte : une seule fois, 1000 caractères au plus.
+    function motValide() {
+      return neChangeQue(['reply', 'repliedAt', 'replyNotified'])
+        && resource.data.get('reply', null) == null
+        && resource.data.get('openedAt', null) != null
+        && request.resource.data.reply is string
+        && request.resource.data.reply.size() > 0
+        && request.resource.data.reply.size() <= 1000
+        && request.resource.data.repliedAt is timestamp
+        && request.resource.data.replyNotified == false;
+    }
+
     // Les clés secrètes : jamais lisibles ni modifiables depuis l'app.
     match /cles/{cle} {
       allow read, write: if false;
@@ -44,7 +56,7 @@ service cloud.firestore {
       allow read: if estSammy() || estKenza();
       allow create, delete: if estSammy();
       allow update: if estSammy()
-        || (estKenza() && neChangeQue(['openedAt', 'hearted']));
+        || (estKenza() && (neChangeQue(['openedAt', 'hearted']) || motValide()));
     }
 
     match /questions/{id} {
