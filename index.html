@@ -14,9 +14,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Kalam:wght@300;400;700&display=swap">
+<link rel="preload" href="fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/kalam-700.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 :root {
   --ciel: #E3EAF3;
@@ -608,6 +607,123 @@ textarea.feuille {
 
 .logo-ecran { width: 96px; height: 96px; border-radius: 24px; box-shadow: 0 12px 30px -12px rgba(30,37,71,.6); }
 
+/* =====================================================================
+   DESIGN « GRANDE PHOTO » (décembre 2026)
+   Une photo, un gros message, une seule action en haut de page ; le reste
+   sur une feuille qui remonte par-dessus. Placé en dernier : ce bloc
+   l'emporte sur les règles plus anciennes. L'écriture à la main reste
+   réservée au courrier (enveloppes, lettres, cartes).
+   ===================================================================== */
+@font-face { font-family: "Bricolage Grotesque"; src: url(fonts/bricolage-grotesque.woff2) format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: "Instrument Sans"; src: url(fonts/instrument-sans.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "Kalam"; src: url(fonts/kalam-400.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Kalam"; src: url(fonts/kalam-700.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+:root { --titre: "Bricolage Grotesque", var(--ui); --r: 22px; --nuit: #141B38; }
+
+.page { padding: 0 0 2rem; }
+
+/* Haut de page */
+.haut {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 2rem;
+  min-height: min(30rem, 64svh);
+  padding: 1.1rem 1.25rem 3.4rem;
+  background: var(--nuit); color: #fff;
+}
+.haut--court { min-height: 17rem; }
+.haut-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+.haut::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(180deg, rgba(9,13,30,.62), rgba(9,13,30,.12) 30%, rgba(9,13,30,.62) 62%, rgba(9,13,30,.9));
+}
+.haut--court::before { background: linear-gradient(180deg, rgba(9,13,30,.62), rgba(9,13,30,.6) 40%, rgba(9,13,30,.88)); }
+.haut-marque { display: flex; align-items: center; gap: 0.7rem; }
+.haut-marque img { border-radius: 12px; }
+.haut-marque h1 { margin: 0; font-family: var(--main); font-weight: 700; font-size: 1.35rem; line-height: 1.2; }
+.haut-corps > * { margin: 0; }
+.haut-corps > * + * { margin-top: 0.7rem; }
+.haut-corps .btn { width: 100%; margin-top: 1.3rem; }
+.haut-gros { display: flex; align-items: flex-end; gap: 0.75rem; font-family: var(--titre); font-weight: 800; }
+.haut-gros b { font-size: clamp(6.2rem, 32vw, 7.8rem); line-height: 0.76; letter-spacing: -0.045em; font-weight: 800; }
+.haut-gros span { font-size: 2.05rem; line-height: 1; letter-spacing: -0.025em; }
+.haut-titre { font-family: var(--titre); font-weight: 800; font-size: clamp(2.2rem, 10.5vw, 2.7rem); line-height: 1.03; letter-spacing: -0.035em; text-wrap: balance; }
+.haut-chemin { display: flex; align-items: center; gap: 0.5rem; font-weight: 500; }
+.haut-gros + .haut-chemin { margin-top: 1.1rem; }
+.haut :focus-visible { outline-color: #fff; }
+
+/* La feuille qui passe par-dessus la photo */
+.feuille-page {
+  position: relative; z-index: 1;
+  margin-top: -1.6rem; padding: 1.25rem 1rem 0;
+  border-radius: 26px 26px 0 0; background: var(--ciel);
+}
+.feuille-page > :first-child { margin-top: 0; }
+h2.section { font-family: var(--titre); font-weight: 700; font-size: 1.5rem; line-height: 1.15; letter-spacing: -0.02em; margin: 2.1rem 0 0.9rem; }
+
+/* Boutons */
+.btn { border-radius: 16px; min-height: 52px; }
+.btn--blanc { background: #fff; color: #1E2547; min-height: 58px; font-size: 1.08rem; font-weight: 700; }
+.btn--verre { background: rgba(20,27,56,.6); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.28); min-height: 58px; font-size: 1.05rem; }
+.btn--lien { min-height: 44px; }
+form > .btn[type="submit"] { width: 100%; min-height: 58px; font-size: 1.08rem; }
+
+/* Surfaces */
+.env { border-radius: 12px; }
+.env-inner { border-radius: 6px; }
+.carte-teaser, .alerte-reponse, .notif-banniere { border-left: 0; border-radius: var(--r); padding: 1.15rem 1.25rem; transform: none; }
+.carte-teaser { padding-right: 4.2rem; }
+.notif-banniere, .alerte-reponse { margin-bottom: 1.1rem; }
+.notif-banniere p { font-weight: 600; }
+.notif-banniere .petit { font-weight: 400; }
+.carte-envoyee, .confirm { border-radius: var(--r); padding: 1.2rem 1.25rem; box-shadow: none; }
+.carte-envoyee { border: 0; }
+.confirm p { font-size: 1.1rem; font-weight: 600; }
+.vide { border: 0; border-radius: var(--r); background: var(--ciel-2); }
+.vide strong { font-family: var(--titre); }
+.lettre { border-radius: 14px; }
+.carte { border-radius: var(--r); }
+.tag { border-left: 0; border-radius: 12px; }
+
+/* Lettres rangées, lettres envoyées : une seule carte, des lignes */
+.archive, .envoyes { display: block; border: 0; border-radius: var(--r); background: var(--papier); overflow: hidden; --encre-douce: #4B5687; }
+.archive li, .envoyes li { border: 0; }
+.archive li + li, .envoyes li + li { border-top: 1px solid rgba(34,48,106,.1); }
+.archive button, .envoyes button { min-height: 68px; padding: 0.8rem 1.1rem; background: none; border-radius: 0; box-shadow: none; color: var(--encre); }
+.archive button:active, .envoyes button:active { background: rgba(34,48,106,.06); }
+.archive :focus-visible, .envoyes :focus-visible { outline-offset: -4px; border-radius: var(--r); }
+
+.envoyes .etat:not([class*="etat--"]) { background: #E3EAF3; }
+
+/* Formulaires */
+.champ input:not([type="radio"]):not([type="checkbox"]), .champ textarea { border-color: transparent; border-radius: 14px; }
+.champ input:focus, .champ textarea:focus { border-color: var(--rouge); }
+.champ > label, .champ > .lab { font-size: 1rem; }
+.choix label { min-height: 46px; padding: 0.5rem 1.05rem; }
+.idees button { min-height: 40px; padding: 0.35rem 0.9rem; }
+.idees button, .champ .petit { color: var(--encre-douce); }
+
+/* Barre du bas, côté Sammy */
+.onglets {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+  max-width: 34rem; margin: 0 auto; padding: 4px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+  border-radius: 0; background: var(--barre, #fff); border-top: 1px solid var(--ciel-2);
+}
+.onglets button { display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 58px; font-size: 0.8rem; border-radius: 14px; }
+.onglets button svg { width: 24px; height: 24px; }
+.onglets button[aria-selected="true"] { background: none; box-shadow: none; color: var(--texte); font-weight: 700; }
+.onglets .pastille { top: 6px; right: calc(50% - 18px); }
+.page:has(+ .onglets) { padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px)); }
+body:has(.onglets) .toast { bottom: calc(env(safe-area-inset-bottom, 0px) + 5.5rem); }
+
+.ecran h1 { font-family: var(--titre); font-weight: 800; letter-spacing: -0.035em; line-height: 1.05; }
+@media (prefers-color-scheme: dark) {
+  :root { --barre: #10162E; }
+  .btn--lien { color: var(--texte); }
+}
+@media (min-width: 560px) {
+  .page { padding-top: 0; }
+  .haut { border-radius: 0; }
+}
 </style>
 </head>
 <body>
@@ -1115,6 +1231,17 @@ function piedDePage() {
   return `<div class="pied">${reglage}</div>`;
 }
 
+/* ---------- Haut de page : la photo, le message, le bouton ---------- */
+function haut({ photo, titre, corps, court = false }) {
+  return `<header class="haut${court ? " haut--court" : ""}">
+    <img class="haut-photo" src="photos/${photo}.webp" alt="" width="860" height="1147">
+    <div class="haut-marque"><img src="${TRESOR}" alt="" width="42" height="42"><h1>${titre}</h1></div>
+    <div class="haut-corps">${corps}</div>
+  </header>`;
+}
+const grosChiffre = (n, texte) => `<p class="haut-gros"><b>${n}</b> <span>${texte}</span></p>`;
+const boutonHaut = (act, id, texte, cls = "btn--blanc") => `<button class="btn ${cls}" data-action="${act}" data-id="${esc(id)}">${esc(texte)}</button>`;
+
 /* ---------- Vue de Kenza ---------- */
 function vueKenza() {
   const now = new Date();
@@ -1125,33 +1252,49 @@ function vueKenza() {
   const enRoute = state.letters.length - livrees.length;
   const cartes = state.questions.filter((q) => !q.answer).sort((a, b) => a.createdAt - b.createdAt);
 
-  let sous = "Rien de nouveau pour l’instant.";
-  if (nouvelles.length === 1) sous = "Une lettre t’attend.";
-  else if (nouvelles.length > 1) sous = `${nouvelles.length} lettres t’attendent.`;
-  else if (cartes.length) sous = `${AUT} attend ta réponse.`;
+  // En haut : une photo, une seule chose à savoir, un seul bouton.
+  const rien = !nouvelles.length && !quand.length && !lues.length && !cartes.length;
+  let photo = "dune", gros = "", sous = "", bouton = "";
+  if (nouvelles.length) {
+    const n = nouvelles.length;
+    photo = "plume";
+    gros = grosChiffre(n, n === 1 ? "lettre<br>t’attend" : "lettres<br>t’attendent");
+    bouton = n === 1
+      ? boutonHaut("ouvrir-lettre", nouvelles[0].id, "Ouvrir ma lettre")
+      : boutonHaut("ouvrir-lettre", nouvelles[n - 1].id, "Ouvrir la première arrivée");
+  } else if (cartes.length) {
+    photo = "plume";
+    gros = `<h2 class="haut-titre">${esc(AUT)} attend ta réponse</h2>`;
+    bouton = boutonHaut("ouvrir-carte", cartes[0].id, "Répondre à sa carte");
+  } else if (rien) {
+    gros = `<h2 class="haut-titre">Ta boîte aux lettres est prête</h2>`;
+    sous = enRoute ? "" : "Le premier courrier arrive bientôt.";
+  } else {
+    gros = `<h2 class="haut-titre">Rien de nouveau pour l’instant</h2>`;
+    if (lues.length) bouton = boutonHaut("lire", lues[0].id, "Relire ma dernière lettre", "btn--verre");
+  }
 
   const apercu = state.preview
     ? `<div class="barre-apercu"><span>Aperçu de sa boîte. Rien n’est marqué comme lu.</span><button data-action="fin-apercu">Revenir</button></div>`
     : "";
   const enChemin = enRoute
-    ? `<p class="en-chemin">${svgAvion()}${enRoute === 1 ? "Une lettre est en chemin." : `${enRoute} lettres sont en chemin.`}</p>`
+    ? `<p class="haut-chemin">${svgAvion()}${enRoute === 1 ? "Une lettre est en chemin." : `${enRoute} lettres sont en chemin.`}</p>`
     : "";
-  const carte = cartes.length
+  // La carte est déjà annoncée en haut quand il n’y a pas de nouvelle lettre.
+  const carte = cartes.length && nouvelles.length
     ? `<button class="carte-teaser" data-action="ouvrir-carte" data-id="${esc(cartes[0].id)}">
         ${timbre(cartes[0].id)}
         <strong>Une carte-réponse pour toi</strong>
         <span class="desc">${esc(AUT)} te demande sur quoi tu veux ta prochaine lettre.</span>
       </button>`
     : "";
-  const rien = !nouvelles.length && !quand.length && !lues.length && !cartes.length;
 
   return `${apercu}<main class="page">
-    <header class="masthead"><img class="logo" src="${TRESOR}" alt="" width="56" height="56"><div><h1>La Poste de ${esc(DEST)}</h1><p>${esc(sous)}</p></div></header>
+    ${haut({ photo, titre: `La Poste de ${esc(DEST)}`, corps: `${gros}${sous ? `<p>${esc(sous)}</p>` : ""}${enChemin}${bouton}` })}
+    <div class="feuille-page">
     ${htmlBanniereNotifs()}
     ${carte}
     ${nouvelles.length ? `<h2 class="section">Nouveau courrier</h2><div class="pile">${nouvelles.map(enveloppe).join("")}</div>` : ""}
-    ${enChemin}
-    ${rien ? `<div class="vide" style="margin-top:1.4rem"><strong>Ta boîte aux lettres est prête.</strong>Le premier courrier arrive bientôt.</div>` : ""}
     ${quand.length ? `<h2 class="section">À ouvrir quand…</h2><div class="quand-grid">${quand.map(enveloppe).join("")}</div><p class="note">Garde-les pour le bon moment.</p>` : ""}
     ${lues.length ? `<h2 class="section">Tes lettres</h2><ul class="archive">${lues.map((l) => `
       <li><button data-action="lire" data-id="${esc(l.id)}">
@@ -1160,22 +1303,25 @@ function vueKenza() {
         ${l.hearted ? `<span class="coeur" title="Tu as envoyé un cœur">♥</span>` : "<span></span>"}
       </button></li>`).join("")}</ul>` : ""}
     ${piedDePage()}
+    </div>
   </main>`;
 }
 
 /* ---------- Vue de Sammy ---------- */
 function vueSammy() {
   return `<main class="page">
-    <header class="masthead"><img class="logo" src="${TRESOR}" alt="" width="56" height="56"><div><h1>Bonjour ${esc(AUT)}</h1><p id="resume">${htmlResume()}</p></div></header>
+    ${haut({ photo: "plume", titre: `La Poste de ${esc(DEST)}`, court: true, corps: `<h2 class="haut-titre">Bonjour ${esc(AUT)}</h2><p id="resume">${htmlResume()}</p>` })}
+    <div class="feuille-page">
     ${htmlBanniereNotifs()}
     <div id="alertes">${htmlAlertes()}</div>
-    <div class="onglets" id="onglets" role="tablist" aria-label="Sections">${htmlOnglets()}</div>
     <section id="panneau" role="tabpanel">${state.tab === "ecrire" ? htmlEcrire() : state.tab === "demander" ? htmlDemander() : htmlEnvoye()}</section>
     <div class="pied">
       <p><button class="btn btn--clair" data-action="apercu">Voir sa boîte aux lettres</button></p>
       ${htmlReglageNotifs()}
     </div>
-  </main>`;
+    </div>
+  </main>
+  <div class="onglets" id="onglets" role="tablist" aria-label="Sections">${htmlOnglets()}</div>`;
 }
 function htmlResume() {
   const now = new Date();
@@ -1201,10 +1347,16 @@ function htmlAlertes() {
     : `${esc(DEST)} a coché : <b>${esc(q.answer)}</b>`;
   return `<div class="alerte-reponse"><p>${txt}</p><button class="btn" data-action="ecrire-pour" data-id="${esc(q.id)}">Écrire cette lettre</button></div>`;
 }
+const icone = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICONES = {
+  ecrire: icone(`<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>`),
+  demander: icone(`<rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M8.5 12.2l2.4 2.4 4.8-5"/>`),
+  envoye: icone(`<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3.8 7.5l8.2 6 8.2-6"/>`),
+};
 function htmlOnglets() {
   const t = state.tab;
   const pastille = aEcrire().length ? `<span class="pastille" aria-label="Nouvelle réponse"></span>` : "";
-  const b = (id, label, extra = "") => `<button role="tab" data-action="onglet" data-tab="${id}" aria-selected="${t === id}">${label}${extra}</button>`;
+  const b = (id, label, extra = "") => `<button role="tab" data-action="onglet" data-tab="${id}" aria-selected="${t === id}">${ICONES[id]}${label}${extra}</button>`;
   return b("ecrire", "Écrire") + b("demander", "Demander", pastille) + b("envoye", "Envoyées");
 }
 
@@ -1482,7 +1634,7 @@ async function action(nom, el) {
       return;
     case "apercu": state.preview = true; window.scrollTo(0, 0); return render();
     case "fin-apercu": state.preview = false; fermerVoile(); window.scrollTo(0, 0); return render();
-    case "onglet": state.tab = el.dataset.tab; return render();
+    case "onglet": state.tab = el.dataset.tab; window.scrollTo(0, 0); return render();
 
     case "ouvrir-lettre": return ouvrirLettre(id);
     case "decacheter": return decacheter(id, el);
