@@ -35,7 +35,7 @@ Dans `index.html` :
 
 | Collection | Contenu |
 |---|---|
-| `letters` | `type` (`lettre` ou `quand`), `condition`, `title`, `body`, `signature`, `createdAt`, `deliverAt`, `openedAt`, `hearted`, `questionId`, et `notified`, `openNotified`, `heartNotified` |
+| `letters` | `type` (`lettre` ou `quand`), `condition`, `title`, `body`, `signature`, `createdAt`, `deliverAt`, `openedAt`, `hearted`, `questionId`, et `notified`, `openNotified`, `heartNotified`. Après un petit mot de Kenza : `reply`, `repliedAt`, `replyNotified` (absents sinon) |
 | `questions` | `prompt`, `options`, `createdAt`, `answer`, `answeredAt`, `letterId`, et `notified`, `answerNotified` |
 | `membres` | Un document par téléphone reconnu (identité anonyme) : `role`, `cle`, `creeLe` |
 | `cles` | Clés des liens secrets, avec `role`. Illisible depuis l'app. |
@@ -52,7 +52,7 @@ Tout est saisi et affiché en **heure de Paris** (`heureDeParis`, `fmt`), quel q
 Travailler sur une copie, jamais en changeant `apiKey` dans le dépôt :
 
 ```bash
-mkdir -p /tmp/demo && cp -r index.html icons manifest.webmanifest firebase-messaging-sw.js /tmp/demo/
+mkdir -p /tmp/demo && cp -r index.html icons fonts photos manifest.webmanifest firebase-messaging-sw.js /tmp/demo/
 sed -i -E 's/apiKey: "[^"]+"/apiKey: "COLLE_DEMO"/' /tmp/demo/index.html
 grep 'apiKey: "COLLE_DEMO"' /tmp/demo/index.html   # doit afficher une ligne, sinon s'arrêter
 python3 -m http.server 8123 --directory /tmp/demo
@@ -63,8 +63,8 @@ Ouvrir `http://localhost:8123/`. Le bandeau jaune « Mode démo » doit être vi
 Parcours à vérifier avant chaque pull request, au format téléphone (Playwright, `devices['iPhone 13']`), captures à l'appui :
 
 1. Sammy poste une lettre, en programme une, envoie une carte-réponse.
-2. Kenza ne voit que « en chemin » pour la lettre programmée, ouvre l'autre, envoie un cœur, répond à la carte.
-3. Sammy voit la lettre lue et le cœur, puis la retire.
+2. Kenza ne voit que « en chemin » pour la lettre programmée, ouvre l'autre, envoie un cœur et un petit mot, répond à la carte.
+3. Sammy voit la lettre lue, le cœur et le petit mot, puis la retire.
 4. Aucune erreur JavaScript, aucun débordement horizontal.
 
 La démo **ne teste pas** Firestore, les règles, l'entrée par lien secret, les notifications ni le facteur. Pour ceux-là : émulateur Firestore local ou faux objets `db` et `messaging` passés aux fonctions exportées par `facteur/index.js`. Dire dans la pull request ce qui n'a pas pu être testé.

@@ -37,9 +37,9 @@ Quiconque obtiendrait un lien pourrait ouvrir la boîte correspondante : on ne l
 | Qui | Est prévenu quand |
 |---|---|
 | Kenza | une lettre arrive (tout de suite, ou à l'heure programmée), une carte-réponse arrive |
-| Sammy | Kenza répond à une carte, ouvre une lettre, envoie un cœur |
+| Sammy | Kenza répond à une carte, ouvre une lettre, envoie un cœur, écrit un petit mot |
 
-Le texte des lettres n'apparaît jamais dans une notification. Pour les activer, chacun touche **Activer les notifications** dans l'app :
+Le texte des lettres et des petits mots n'apparaît jamais dans une notification. Pour les activer, chacun touche **Activer les notifications** dans l'app :
 
 - **Android** : directement dans Chrome.
 - **iPhone** (iOS 16.4 ou plus récent) : depuis l'app ajoutée à l'écran d'accueil (Partager → Sur l'écran d'accueil, depuis la page ouverte avec son lien), puis ouverte depuis l'icône du trésor.
@@ -50,9 +50,9 @@ Les lettres programmées se règlent avec un jour et une **heure de Paris**, mê
 
 ## Au quotidien
 
-**Sammy** : *Écrire* pour une lettre classique ou une « à ouvrir quand… », à poster tout de suite ou à programmer. *Demander* pour envoyer une carte-réponse. *Envoyées* pour voir ce qu'elle a lu et les cœurs reçus. « Voir sa boîte aux lettres » montre exactement ce qu'elle voit, sans rien marquer comme lu.
+**Sammy** : *Écrire* pour une lettre classique ou une « à ouvrir quand… », à poster tout de suite ou à programmer. *Demander* pour envoyer une carte-réponse. *Envoyées* pour voir ce qu'elle a lu, les cœurs et les petits mots reçus. « Voir sa boîte aux lettres » montre exactement ce qu'elle voit, sans rien marquer comme lu.
 
-**Kenza** : les nouvelles lettres arrivent dans des enveloppes à ouvrir, les « à ouvrir quand… » restent en réserve, et les lettres lues sont rangées pour être relues. Elle peut envoyer un cœur sous chaque lettre et cocher sa réponse aux cartes.
+**Kenza** : les nouvelles lettres arrivent dans des enveloppes à ouvrir, les « à ouvrir quand… » restent en réserve, et les lettres lues sont rangées pour être relues. Sous chaque lettre, elle peut envoyer un cœur et répondre par un petit mot (un seul par lettre, définitif). Elle peut aussi cocher sa réponse aux cartes.
 
 ## Si ça coince
 
