@@ -505,15 +505,15 @@ textarea.feuille {
 .lettre .signature { font-family: var(--main); font-size: 1.6rem; text-align: right; margin: 0.6rem 0 0; transform: rotate(-3deg); }
 .lettre .actions { margin-top: 1.6rem; display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center; align-items: center; }
 .coeur-envoye { color: var(--rouge); font-weight: 600; display: inline-flex; align-items: center; gap: 0.4rem; }
-.mot { margin: 1.6rem 0 0; padding: 1rem 1.1rem; border-radius: 8px; background: #F9E6EA; border-left: 5px solid var(--rose); color: var(--encre); }
+.mot { margin: 1.6rem 0 0; padding: 1rem 1.1rem; border-radius: var(--r); background: #F9E6EA; color: var(--encre); }
 .mot-titre { font-weight: 600; font-size: 0.88rem; margin: 0 0 0.3rem; }
 .mot-texte { font-family: var(--main); font-size: 1.2rem; line-height: 1.5; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .mot-date { font-size: 0.8rem; color: #4B5687; margin: 0.4rem 0 0; text-align: right; }
 .mot label { display: block; font-weight: 600; font-size: 0.92rem; margin: 0 0 0.5rem; }
-.mot textarea { display: block; width: 100%; min-height: 7rem; resize: vertical; padding: 0.7rem 0.8rem; border: 1.5px solid rgba(34, 48, 106, 0.3); border-radius: 6px; background: #FCFCF8; color: #1E2547; font-family: var(--main); font-size: 1.15rem; line-height: 1.5; }
+.mot textarea { display: block; width: 100%; min-height: 7rem; resize: vertical; padding: 0.7rem 0.8rem; border: 1.5px solid rgba(34, 48, 106, 0.3); border-radius: 14px; background: #FCFCF8; color: #1E2547; font-family: var(--main); font-size: 1.15rem; line-height: 1.5; }
 .mot textarea:focus { outline: none; border-color: var(--encre); }
 .mot .petit { color: #4B5687; }
-.mot .btn-row { margin-top: 0.8rem; }
+.mot .btn { width: 100%; margin-top: 0.9rem; }
 .envoyes .etat--mot { background: #F9DDE3; color: #7A1F35; }
 .statut-lettre { width: 100%; text-align: center; font-size: 0.88rem; color: var(--encre-douce); margin: 0; }
 
@@ -1588,7 +1588,7 @@ function htmlMot(l, ecrire = Boolean(mots[l.id])) {
     <textarea id="i-mot" name="mot" maxlength="${MOT_MAX}" placeholder="Mon ${esc(AUT)},">${esc(mots[l.id] || "")}</textarea>
     <p class="petit">Une fois envoyé, il reste sous la lettre et ne se change plus.</p>
     <p id="err-mot" class="erreur" role="alert" hidden></p>
-    <div class="btn-row"><button class="btn btn--rouge" type="submit">Envoyer mon petit mot</button></div>
+    <button class="btn btn--rouge" type="submit">Envoyer mon petit mot</button>
   </form>`;
 }
 function lireLettre(id) {

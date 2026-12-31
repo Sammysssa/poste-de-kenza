@@ -52,7 +52,7 @@ Tout est saisi et affiché en **heure de Paris** (`heureDeParis`, `fmt`), quel q
 Travailler sur une copie, jamais en changeant `apiKey` dans le dépôt :
 
 ```bash
-mkdir -p /tmp/demo && cp -r index.html icons manifest.webmanifest firebase-messaging-sw.js /tmp/demo/
+mkdir -p /tmp/demo && cp -r index.html icons fonts photos manifest.webmanifest firebase-messaging-sw.js /tmp/demo/
 sed -i -E 's/apiKey: "[^"]+"/apiKey: "COLLE_DEMO"/' /tmp/demo/index.html
 grep 'apiKey: "COLLE_DEMO"' /tmp/demo/index.html   # doit afficher une ligne, sinon s'arrêter
 python3 -m http.server 8123 --directory /tmp/demo
