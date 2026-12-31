@@ -16,6 +16,7 @@ Quiconque obtiendrait un lien pourrait ouvrir la boîte correspondante : on ne l
 |---|---|
 | `index.html` | Toute l'app, avec la config publique du projet Firebase `poste-de-kenza`. |
 | `manifest.webmanifest`, `icons/` | Nom et icône (le trésor) sur l'écran d'accueil. |
+| `photos/`, `fonts/` | Photos du haut de page (générées par IA, sans personne ni texte) et polices, hébergées avec l'app. |
 | `firebase-messaging-sw.js` | Reçoit les notifications sur le téléphone. Rien à modifier. |
 | `firestore.rules` | Copie des règles de sécurité publiées dans Firestore. |
 | `facteur/` et `.github/workflows/facteur.yml` | La tournée du facteur : envoie les notifications, réveillée toutes les 5 minutes par cron-job.org. |
